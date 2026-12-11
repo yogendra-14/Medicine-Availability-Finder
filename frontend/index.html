@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediFind - Medicine Availability Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">💊 MediFind</h2>
+
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#search">Find Medicine</a>
+                <a href="#about">About</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+
+            <p class="tagline">YOUR HEALTH, OUR PRIORITY</p>
+
+            <h1>
+                Find Your Medicine<br>
+                <span>Near You</span>
+            </h1>
+
+            <p class="description">
+                Search for medicines and discover pharmacies
+                where they are available.
+            </p>
+
+            <!-- MEDICINE SEARCH -->
+            <div class="search-box" id="search">
+                <input
+                    type="text"
+                    id="medicineInput"
+                    placeholder="Enter medicine name..."
+                    autocomplete="off"
+                >
+
+                <button type="button" onclick="searchMedicine()">
+                    Search
+                </button>
+            </div>
+
+            <p class="note">
+                Find medicine availability at nearby pharmacies.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- SEARCH RESULTS -->
+    <section class="results">
+        <h2>Medicine Search Results</h2>
+
+        <div id="medicineResults">
+            <p>Search for a medicine to see availability.</p>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="about">
+        <h2>Why Choose MediFind?</h2>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+                <h3>🔍 Easy Search</h3>
+                <p>Search medicines by their names.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>🏥 Pharmacy Details</h3>
+                <p>View pharmacy names and addresses.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📦 Stock Availability</h3>
+                <p>Check whether medicines are in stock.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 MediFind | Medicine Availability Finder</p>
+    </footer>
+
+    <!-- CONNECT JAVASCRIPT -->
+    <script src="app.js"></script>
+
+</body>
+</html>

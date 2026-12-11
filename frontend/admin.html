@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediFind - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" href="index.html">💊 MediFind</a>
+    <div>
+        <a class="admin-link" href="index.html">View Website</a>
+        <button id="logoutBtn" class="secondary small">Logout</button>
+    </div>
+</header>
+
+<main class="dashboard">
+
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Manage medicines, pharmacies and inventory.</p>
+
+    <div class="admin-grid">
+
+        <!-- ADD MEDICINE -->
+        <section class="card">
+            <h2>Add Medicine</h2>
+
+            <form id="medicineForm">
+
+                <label>Medicine Name</label>
+                <input type="text" id="medicineName" required>
+
+                <label>Generic Name</label>
+                <input type="text" id="genericName">
+
+                <label>Brand</label>
+                <input type="text" id="brand">
+
+                <label>Category</label>
+                <input type="text" id="category">
+
+                <button type="submit">Add Medicine</button>
+
+            </form>
+
+            <p id="message" class="message"></p>
+        </section>
+
+        <!-- ADD PHARMACY -->
+        <section class="card">
+            <h2>Add Pharmacy</h2>
+
+            <form id="pharmacyForm">
+
+                <label>Pharmacy Name</label>
+                <input type="text" id="pharmacyName" required>
+
+                <label>Phone</label>
+                <input type="tel" id="pharmacyPhone">
+
+                <label>Address</label>
+                <input type="text" id="pharmacyAddress">
+
+                <label>City</label>
+                <input type="text" id="pharmacyCity">
+
+                <label>State</label>
+                <input type="text" id="pharmacyState">
+
+                <label>Pincode</label>
+                <input type="text" id="pharmacyPincode">
+
+                <button type="submit">Add Pharmacy</button>
+
+            </form>
+
+            <p id="pharmacyMessage" class="message"></p>
+        </section>
+
+        <!-- ADD INVENTORY -->
+        <section class="card stock-card">
+            <h2>Add / Update Stock</h2>
+
+            <form id="stockForm">
+
+                <label>Select Medicine</label>
+                <select id="stockMedicine" required>
+                    <option value="">Select Medicine</option>
+                </select>
+
+                <label>Select Pharmacy</label>
+                <select id="stockPharmacy" required>
+                    <option value="">Select Pharmacy</option>
+                </select>
+
+                <label>Price (₹)</label>
+                <input type="number" id="stockPrice"
+                       min="0" step="0.01" required>
+
+                <label>Available Quantity</label>
+                <input type="number" id="stockQuantity"
+                       min="0" step="1" required>
+
+                <button type="submit">Save Stock</button>
+
+            </form>
+
+            <p id="stockMessage" class="message"></p>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="admin.js"></script>
+
+</body>
+</html>
