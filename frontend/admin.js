@@ -4,7 +4,7 @@
    Flask + Supabase Integration
 ============================================ */
 
-const API_URL = "http://127.0.0.1:5000/api";
+const API_URL = "https://medicine-availability-finder-3t9j.onrender.com/api";
 
 const adminToken = sessionStorage.getItem("adminToken");
 
