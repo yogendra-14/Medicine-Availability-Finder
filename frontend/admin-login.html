@@ -4,46 +4,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MediFind - Admin Login</title>
-    <link rel="stylesheet" href="style.css">
+
+    <!-- Admin Login Styling -->
+    <link rel="stylesheet" href="home.css">
 </head>
-<body>
 
-    <section class="admin-login-container">
-        <div class="admin-login-box">
+<body class="admin-page">
 
-            <h1>💊 MediFind</h1>
-            <h2>Admin Login</h2>
+    <section class="admin-login-card">
 
-            <p>Sign in to manage medicines and pharmacy inventory.</p>
+        <!-- Logo -->
+        <div class="admin-login-icon">
+            💊
+        </div>
 
-            <form id="loginForm">
+        <h1>MediFind</h1>
+        <h2>Admin Login</h2>
 
+        <p class="admin-description">
+            Sign in to manage medicines and pharmacy inventory.
+        </p>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+
+            <div class="admin-input-group">
+                <label for="email">Admin Email</label>
                 <input
                     type="email"
                     id="email"
-                    placeholder="Admin Email"
+                    placeholder="Enter your admin email"
                     required
                 >
+            </div>
 
+            <div class="admin-input-group">
+                <label for="password">Password</label>
                 <input
                     type="password"
                     id="password"
-                    placeholder="Password"
+                    placeholder="Enter your password"
                     required
                 >
+            </div>
 
-                <button type="submit">Login</button>
+            <button type="submit" class="admin-submit">
+                Login
+            </button>
 
-            </form>
+        </form>
 
-            <p id="loginMessage"></p>
+        <!-- Login Message -->
+        <p id="loginMessage" class="login-message"></p>
 
-            <a href="index.html">Back to Home</a>
+        <!-- Back to Homepage -->
+        <a href="index.html" class="back-home">
+            ← Back to Home
+        </a>
 
-        </div>
     </section>
 
+    <!-- Login JavaScript -->
     <script src="admin-login.js"></script>
 
 </body>

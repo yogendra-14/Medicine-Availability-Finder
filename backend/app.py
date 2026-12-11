@@ -28,15 +28,20 @@ required_variables = {
     "ADMIN_EMAIL": ADMIN_EMAIL
 }
 
-missing = [key for key, value in required_variables.items() if not value]
+missing = [
+    key for key, value in required_variables.items()
+    if not value
+]
 
 if missing:
     raise RuntimeError(
         "Missing environment variables: " + ", ".join(missing)
     )
 
+# Public client: user authentication
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
+# Admin client: database operations
 admin_supabase = create_client(
     SUPABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY
@@ -74,8 +79,8 @@ def verify_admin(fn):
 
             request.admin_user = user
 
-        except Exception as exc:
-            app.logger.warning("Admin verification failed: %s", str(exc))
+        except Exception:
+            app.logger.exception("Admin verification failed")
             return error_response("Invalid authentication", 401)
 
         return fn(*args, **kwargs)
@@ -88,6 +93,10 @@ def get_single_row(response):
     return rows[0] if rows else None
 
 
+def get_json_body():
+    return request.get_json(silent=True) or {}
+
+
 # ==========================================
 # HOME API
 # ==========================================
@@ -96,8 +105,8 @@ def get_single_row(response):
 def home():
 
     return jsonify({
-        "message": "MediFind Flask Backend is running!",
-        "status": "success"
+        "status": "success",
+        "message": "MediFind Flask Backend is running!"
     })
 
 
@@ -116,11 +125,9 @@ def health():
             "message": "Supabase connected successfully"
         })
 
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Health check failed")
-        return error_response(
-            "Supabase connection failed: " + str(exc), 500
-        )
+        return error_response("Supabase connection failed", 500)
 
 
 # ==========================================
@@ -130,45 +137,38 @@ def health():
 @app.route("/api/admin/login", methods=["POST"])
 def admin_login():
 
-    body = request.get_json(silent=True) or {}
+    body = get_json_body()
 
     email = (body.get("email") or "").strip()
     password = body.get("password") or ""
 
     if not email or not password:
-        return error_response(
-            "Email and password are required"
-        )
+        return error_response("Email and password are required")
 
     if email.lower() != ADMIN_EMAIL:
         return error_response("Admin access denied", 403)
 
     try:
-
         result = supabase.auth.sign_in_with_password({
             "email": email,
             "password": password
         })
 
         if not result.user or not result.session:
-            return error_response(
-                "Invalid login credentials", 401
-            )
+            return error_response("Invalid login credentials", 401)
 
         return jsonify({
             "message": "Admin login successful",
             "token": result.session.access_token
         })
 
-    except Exception as exc:
-        app.logger.warning("Login failed: %s", str(exc))
-        return error_response(
-            "Invalid login credentials", 401
-        )
+    except Exception:
+        app.logger.warning("Admin login failed")
+        return error_response("Invalid login credentials", 401)
 
 
 # ==========================================
-# SEARCH MEDICINES
+# PUBLIC MEDICINE SEARCH
 # ==========================================
 
 @app.route("/api/medicines", methods=["GET"])
@@ -177,16 +177,14 @@ def search_medicines():
     name = (request.args.get("name") or "").strip()
 
     if not name:
-        return error_response(
-            "Please enter a medicine name"
-        )
+        return error_response("Please enter a medicine name")
 
     try:
-
         result = (
             supabase.table("medicines")
             .select("*")
             .ilike("name", f"%{name}%")
+            .order("name")
             .execute()
         )
 
@@ -194,13 +192,11 @@ def search_medicines():
 
     except Exception:
         app.logger.exception("Medicine search failed")
-        return error_response(
-            "Unable to search medicines", 500
-        )
+        return error_response("Unable to search medicines", 500)
 
 
 # ==========================================
-# GET ALL MEDICINES FOR ADMIN
+# ADMIN: GET ALL MEDICINES
 # ==========================================
 
 @app.route("/api/admin/medicines", methods=["GET"])
@@ -208,23 +204,74 @@ def search_medicines():
 def get_admin_medicines():
 
     try:
-
         result = (
             admin_supabase.table("medicines")
-            .select("id, name")
+            .select("*")
             .order("name")
             .execute()
         )
 
         return jsonify(result.data or [])
 
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Fetch medicines failed")
-        return error_response(str(exc), 500)
+        return error_response("Unable to fetch medicines", 500)
 
 
 # ==========================================
-# GET ALL PHARMACIES FOR ADMIN
+# ADMIN: ADD MEDICINE
+# ==========================================
+
+@app.route("/api/admin/medicines", methods=["POST"])
+@verify_admin
+def add_medicine():
+
+    body = get_json_body()
+
+    name = body.get("name")
+    category = body.get("category")
+
+    if not isinstance(name, str) or not name.strip():
+        return error_response("Medicine name is required")
+
+    if not isinstance(category, str) or not category.strip():
+        return error_response("Medicine category is required")
+
+    prescription_required = body.get("prescription_required", False)
+
+    if not isinstance(prescription_required, bool):
+        return error_response(
+            "Prescription requirement must be true or false"
+        )
+
+    medicine = {
+        "name": name.strip(),
+        "generic_name": (body.get("generic_name") or "").strip() or None,
+        "brand": (body.get("brand") or "").strip() or None,
+        "category": category.strip(),
+        "description": (body.get("description") or "").strip() or None,
+        "prescription_required": prescription_required
+    }
+
+    try:
+        result = (
+            admin_supabase.table("medicines")
+            .insert(medicine)
+            .execute()
+        )
+
+        return jsonify({
+            "message": "Medicine added successfully",
+            "medicine": get_single_row(result)
+        }), 201
+
+    except Exception:
+        app.logger.exception("Add medicine failed")
+        return error_response("Unable to add medicine. Check your medicines table columns.", 500)
+
+
+# ==========================================
+# ADMIN: GET ALL PHARMACIES
 # ==========================================
 
 @app.route("/api/admin/pharmacies", methods=["GET"])
@@ -232,23 +279,155 @@ def get_admin_medicines():
 def get_admin_pharmacies():
 
     try:
-
         result = (
             admin_supabase.table("pharmacies")
-            .select("id, name")
+            .select("*")
             .order("name")
             .execute()
         )
 
         return jsonify(result.data or [])
 
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Fetch pharmacies failed")
-        return error_response(str(exc), 500)
+        return error_response("Unable to fetch pharmacies", 500)
 
 
 # ==========================================
-# CHECK PHARMACY AVAILABILITY
+# ADMIN: ADD PHARMACY
+# ==========================================
+
+@app.route("/api/admin/pharmacies", methods=["POST"])
+@verify_admin
+def add_pharmacy():
+
+    body = get_json_body()
+
+    required_fields = [
+        "name",
+        "phone",
+        "address",
+        "city",
+        "state",
+        "pincode"
+    ]
+
+    pharmacy = {}
+
+    for field in required_fields:
+
+        value = body.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+            return error_response(
+                f"{field.replace('_', ' ').title()} is required"
+            )
+
+        pharmacy[field] = value.strip()
+
+    try:
+        result = (
+            admin_supabase.table("pharmacies")
+            .insert(pharmacy)
+            .execute()
+        )
+
+        return jsonify({
+            "message": "Pharmacy added successfully",
+            "pharmacy": get_single_row(result)
+        }), 201
+
+    except Exception:
+        app.logger.exception("Add pharmacy failed")
+        return error_response("Unable to add pharmacy. Check your pharmacies table columns.", 500)
+
+
+# ==========================================
+# ADMIN: GET ALL INVENTORY
+# ==========================================
+
+@app.route("/api/admin/inventory", methods=["GET"])
+@verify_admin
+def get_admin_inventory():
+
+    try:
+        result = (
+            admin_supabase.table("inventory")
+            .select("*")
+            .order("id")
+            .execute()
+        )
+
+        return jsonify(result.data or [])
+
+    except Exception:
+        app.logger.exception("Fetch inventory failed")
+        return error_response("Unable to fetch inventory", 500)
+
+
+# ==========================================
+# ADMIN: ADD OR UPDATE INVENTORY
+# ==========================================
+
+@app.route("/api/admin/inventory", methods=["POST"])
+@verify_admin
+def save_inventory():
+
+    body = get_json_body()
+
+    try:
+        medicine_id = int(body.get("medicine_id"))
+        pharmacy_id = int(body.get("pharmacy_id"))
+        quantity = int(body.get("quantity"))
+        price = float(body.get("price"))
+
+    except (TypeError, ValueError):
+        return error_response(
+            "Enter valid medicine ID, pharmacy ID, quantity and price"
+        )
+
+    if (
+        medicine_id <= 0
+        or pharmacy_id <= 0
+        or quantity < 0
+        or price < 0
+    ):
+        return error_response(
+            "Medicine ID and pharmacy ID must be positive. Quantity and price cannot be negative."
+        )
+
+    inventory_data = {
+        "medicine_id": medicine_id,
+        "pharmacy_id": pharmacy_id,
+        "quantity": quantity,
+        "price": price
+    }
+
+    try:
+        result = (
+            admin_supabase.table("inventory")
+            .upsert(
+                inventory_data,
+                on_conflict="pharmacy_id,medicine_id"
+            )
+            .execute()
+        )
+
+        return jsonify({
+            "message": "Stock saved successfully!",
+            "inventory": get_single_row(result)
+        }), 201
+
+    except Exception:
+        app.logger.exception("Save inventory failed")
+        return error_response(
+            "Unable to save stock. Check that the inventory table has a unique constraint on pharmacy_id and medicine_id.",
+            500
+        )
+
+
+# ==========================================
+# PUBLIC: CHECK PHARMACY AVAILABILITY
 # ==========================================
 
 @app.route("/api/availability/<int:medicine_id>", methods=["GET"])
@@ -258,7 +437,6 @@ def check_availability(medicine_id):
         return error_response("Invalid medicine ID")
 
     try:
-
         result = (
             supabase.table("inventory")
             .select(
@@ -280,8 +458,7 @@ def check_availability(medicine_id):
                 "price": item.get("price"),
                 "quantity": quantity,
                 "availability": (
-                    "In Stock" if quantity > 0
-                    else "Out of Stock"
+                    "In Stock" if quantity > 0 else "Out of Stock"
                 )
             })
 
@@ -289,176 +466,7 @@ def check_availability(medicine_id):
 
     except Exception:
         app.logger.exception("Availability lookup failed")
-        return error_response(
-            "Unable to fetch availability", 500
-        )
-
-
-# ==========================================
-# ADD MEDICINE
-# ==========================================
-
-@app.route("/api/admin/medicines", methods=["POST"])
-@verify_admin
-def add_medicine():
-
-    body = request.get_json(silent=True) or {}
-
-    name = body.get("name")
-
-    if not isinstance(name, str) or not name.strip():
-        return error_response(
-            "Medicine name is required"
-        )
-
-    medicine = {
-        "name": name.strip(),
-        "generic_name": body.get("generic_name"),
-        "brand": body.get("brand"),
-        "category": body.get("category")
-    }
-
-    try:
-
-        result = (
-            admin_supabase.table("medicines")
-            .insert(medicine)
-            .execute()
-        )
-
-        created = get_single_row(result)
-
-        return jsonify({
-            "message": "Medicine added successfully",
-            "medicine": created
-        }), 201
-
-    except Exception:
-        app.logger.exception("Add medicine failed")
-        return error_response(
-            "Unable to add medicine", 500
-        )
-
-
-# ==========================================
-# ADD PHARMACY
-# ==========================================
-
-@app.route("/api/admin/pharmacies", methods=["POST"])
-@verify_admin
-def add_pharmacy():
-
-    body = request.get_json(silent=True) or {}
-
-    required_fields = [
-        "name",
-        "phone",
-        "address",
-        "city",
-        "state",
-        "pincode"
-    ]
-
-    for field in required_fields:
-
-        value = body.get(field)
-
-        if not isinstance(value, str) or not value.strip():
-            return error_response(
-                "All pharmacy fields are required"
-            )
-
-    pharmacy = {
-        field: body[field].strip()
-        for field in required_fields
-    }
-
-    try:
-
-        result = (
-            admin_supabase.table("pharmacies")
-            .insert(pharmacy)
-            .execute()
-        )
-
-        created = get_single_row(result)
-
-        return jsonify({
-            "message": "Pharmacy added successfully",
-            "pharmacy": created
-        }), 201
-
-    except Exception:
-        app.logger.exception("Add pharmacy failed")
-        return error_response(
-            "Unable to add pharmacy", 500
-        )
-
-
-# ==========================================
-# ADD OR UPDATE INVENTORY
-# ==========================================
-
-@app.route("/api/admin/inventory", methods=["POST"])
-@verify_admin
-def save_inventory():
-
-    body = request.get_json(silent=True) or {}
-
-    try:
-
-        medicine_id = int(body.get("medicine_id"))
-        pharmacy_id = int(body.get("pharmacy_id"))
-        price = float(body.get("price"))
-        quantity = int(body.get("quantity"))
-
-    except (TypeError, ValueError):
-        return error_response(
-            "Enter valid medicine, pharmacy, price and quantity."
-        )
-
-    if (
-        medicine_id <= 0
-        or pharmacy_id <= 0
-        or price < 0
-        or quantity < 0
-    ):
-        return error_response(
-            "Enter valid medicine, pharmacy, price and quantity."
-        )
-
-    inventory = {
-        "medicine_id": medicine_id,
-        "pharmacy_id": pharmacy_id,
-        "price": price,
-        "quantity": quantity
-    }
-
-    try:
-
-        result = (
-            admin_supabase.table("inventory")
-            .upsert(
-                inventory,
-                on_conflict="pharmacy_id,medicine_id"
-            )
-            .execute()
-        )
-
-        saved = get_single_row(result)
-
-        return jsonify({
-            "message": "Stock saved successfully!",
-            "inventory": saved
-        }), 201
-
-    except Exception:
-        app.logger.exception("Save inventory failed")
-        return error_response(
-            "Unable to save stock. Check the inventory "
-            "unique constraint on pharmacy_id and medicine_id.",
-            500
-        )
+        return error_response("Unable to fetch availability", 500)
 
 
 # ==========================================
@@ -469,16 +477,13 @@ def save_inventory():
 def not_found(error):
 
     if request.path.startswith("/api/"):
-
         return jsonify({
             "error": "API route not found",
             "method": request.method,
             "path": request.path
         }), 404
 
-    return jsonify({
-        "error": "Page not found"
-    }), 404
+    return jsonify({"error": "Page not found"}), 404
 
 
 # ==========================================

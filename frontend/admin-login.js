@@ -1,49 +1,71 @@
 
-const API_URL = "http://127.0.0.1:5000";
+/* ============================================
+   MEDIFIND - ADMIN LOGIN
+============================================ */
+
+const API_URL = "http://127.0.0.1:5000/api";
 
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 
-loginForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+if (loginForm) {
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    loginForm.addEventListener("submit", async function (event) {
 
-    loginMessage.textContent = "Logging in...";
+        event.preventDefault();
 
-    try {
-        const response = await fetch(`${API_URL}/api/admin/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
-        });
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-        const data = await response.json();
+        loginMessage.textContent = "Logging in...";
+        loginMessage.style.color = "#13865b";
 
-        if (!response.ok) {
-            throw new Error(data.error || "Login failed");
+        try {
+
+            const response = await fetch(`${API_URL}/admin/login`, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || data.message || "Login failed.");
+            }
+
+            if (!data.token) {
+                throw new Error("Login response does not contain an authentication token.");
+            }
+
+            // Save token in sessionStorage
+            sessionStorage.setItem("adminToken", data.token);
+
+            loginMessage.textContent = "Login successful! Redirecting...";
+            loginMessage.style.color = "#13865b";
+
+            // Redirect to admin dashboard
+            window.location.replace("admin.html");
+
+        } catch (error) {
+
+            console.error("Login Error:", error);
+
+            loginMessage.textContent = error.message;
+
+            loginMessage.style.color = "red";
+
         }
 
-        // Save admin authentication token
-        localStorage.setItem("adminToken", data.token);
+    });
 
-        loginMessage.textContent = "Login successful!";
-
-        // Redirect to admin dashboard
-        window.location.href = "admin.html";
-
-    } catch (error) {
-        console.error("Login error:", error);
-
-        loginMessage.textContent =
-            error.message || "Unable to connect to server.";
-
-        loginMessage.style.color = "red";
-    }
-});
+}
