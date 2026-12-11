@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediFind - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="admin-header">
+
+        <a href="index.html" class="admin-logo">
+            💊 MediFind
+        </a>
+
+        <div class="admin-header-right">
+            <span>Admin Dashboard</span>
+
+            <button type="button" id="logoutBtn" class="btn btn-logout">
+                Logout
+            </button>
+        </div>
+
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <h3 class="sidebar-title">MENU</h3>
+
+            <nav class="sidebar-menu">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#medicines">Medicines</a>
+                <a href="#pharmacies">Pharmacies</a>
+                <a href="#inventory">Inventory</a>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            <!-- DASHBOARD -->
+            <section id="dashboard">
+
+                <div class="page-heading">
+                    <h1>Admin Dashboard</h1>
+                    <p>Manage medicines, pharmacies and stock availability.</p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">💊</div>
+                        <h3>Total Medicines</h3>
+                        <p id="totalMedicines">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🏥</div>
+                        <h3>Total Pharmacies</h3>
+                        <p id="totalPharmacies">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <h3>Total Inventory</h3>
+                        <p id="totalInventory">0</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- MEDICINES -->
+            <section id="medicines" class="admin-card">
+
+                <div class="admin-card-header">
+                    <h2>Manage Medicines</h2>
+                </div>
+
+                <form id="medicineForm" class="admin-form">
+
+                    <div class="form-group">
+                        <label for="medicineName">Medicine Name</label>
+                        <input type="text" id="medicineName"
+                               placeholder="Enter medicine name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genericName">Generic Name</label>
+                        <input type="text" id="genericName"
+                               placeholder="Enter generic name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="brand">Brand</label>
+                        <input type="text" id="brand"
+                               placeholder="Enter brand">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <input type="text" id="category"
+                               placeholder="Example: Pain Relief" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description" rows="3"
+                                  placeholder="Enter medicine description"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>
+                            <input type="checkbox" id="prescriptionRequired">
+                            Prescription required
+                        </label>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn btn-primary">
+                            Add Medicine
+                        </button>
+                    </div>
+
+                </form>
+
+                <p id="medicineMessage" class="message"></p>
+
+                <h3>Medicine List</h3>
+
+                <div class="table-container">
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Medicine Name</th>
+                                <th>Generic Name</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="medicineTableBody">
+                            <tr>
+                                <td colspan="6">Loading medicines...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- PHARMACIES -->
+            <section id="pharmacies" class="admin-card">
+
+                <div class="admin-card-header">
+                    <h2>Manage Pharmacies</h2>
+                </div>
+
+                <form id="pharmacyForm" class="admin-form">
+
+                    <div class="form-group">
+                        <label for="pharmacyName">Pharmacy Name</label>
+                        <input type="text" id="pharmacyName"
+                               placeholder="Enter pharmacy name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pharmacyPhone">Phone Number</label>
+                        <input type="tel" id="pharmacyPhone"
+                               placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="pharmacyAddress">Address</label>
+                        <input type="text" id="pharmacyAddress"
+                               placeholder="Enter street address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pharmacyCity">City</label>
+                        <input type="text" id="pharmacyCity"
+                               placeholder="Enter city" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pharmacyState">State</label>
+                        <input type="text" id="pharmacyState"
+                               placeholder="Enter state" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pharmacyPincode">Pincode</label>
+                        <input type="text" id="pharmacyPincode"
+                               placeholder="Enter pincode"
+                               pattern="[0-9]{6}" maxlength="6" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn btn-primary">
+                            Add Pharmacy
+                        </button>
+                    </div>
+
+                </form>
+
+                <p id="pharmacyMessage" class="message"></p>
+
+                <h3>Pharmacy List</h3>
+
+                <div class="table-container">
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Pharmacy Name</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="pharmacyTableBody">
+                            <tr>
+                                <td colspan="5">Loading pharmacies...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- INVENTORY -->
+            <section id="inventory" class="admin-card">
+
+                <div class="admin-card-header">
+                    <h2>Manage Inventory</h2>
+                </div>
+
+                <form id="inventoryForm" class="admin-form">
+
+                    <!-- MEDICINE DROPDOWN -->
+                    <div class="form-group">
+                        <label for="inventoryMedicine">
+                            Select Medicine
+                        </label>
+
+                        <select id="inventoryMedicine" required>
+                            <option value="">Loading medicines...</option>
+                        </select>
+                    </div>
+
+                    <!-- PHARMACY DROPDOWN -->
+                    <div class="form-group">
+                        <label for="inventoryPharmacy">
+                            Select Pharmacy
+                        </label>
+
+                        <select id="inventoryPharmacy" required>
+                            <option value="">Loading pharmacies...</option>
+                        </select>
+                    </div>
+
+                    <!-- QUANTITY -->
+                    <div class="form-group">
+                        <label for="stockQuantity">Quantity</label>
+
+                        <input
+                            type="number"
+                            id="stockQuantity"
+                            min="0"
+                            step="1"
+                            placeholder="Enter stock quantity"
+                            required
+                        >
+                    </div>
+
+                    <!-- PRICE -->
+                    <div class="form-group">
+                        <label for="medicinePrice">Price (₹)</label>
+
+                        <input
+                            type="number"
+                            id="medicinePrice"
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter price"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn btn-primary">
+                            Save Inventory
+                        </button>
+                    </div>
+
+                </form>
+
+                <p id="inventoryMessage" class="message"></p>
+
+                <h3>Inventory List</h3>
+
+                <div class="table-container">
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Medicine</th>
+                                <th>Pharmacy</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="inventoryTableBody">
+                            <tr>
+                                <td colspan="6">Loading inventory...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- ADMIN JAVASCRIPT -->
+    <script src="admin.js"></script>
+
+</body>
+</html>

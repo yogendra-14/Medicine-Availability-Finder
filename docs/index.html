@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediFind - Medicine Availability Finder</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+<header class="home-header">
+    <nav class="home-navbar">
+        <a href="#home" class="home-logo">
+            <span class="logo-icon">✚</span>
+            Medi<span>Find</span>
+        </a>
+
+        <div class="home-nav-links">
+            <a href="#home">Home</a>
+            <a href="#search">Find Medicine</a>
+            <a href="#about">About</a>
+            <a href="admin-login.html" class="admin-link">Admin Login →</a>
+        </div>
+    </nav>
+</header>
+
+<section class="home-hero" id="home">
+    <div class="hero-background-circle circle-one"></div>
+    <div class="hero-background-circle circle-two"></div>
+
+    <div class="hero-container">
+
+        <div class="hero-left">
+            <div class="hero-label">
+                <span class="live-dot"></span>
+                YOUR HEALTH, OUR PRIORITY
+            </div>
+
+            <h1>
+                Find Your Medicine
+                <span>Near You.</span>
+            </h1>
+
+            <p class="hero-description">
+                Find medicines and discover pharmacies where
+                your required medicines are available.
+                Save time and find the right pharmacy.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#search" class="primary-button">
+                    Find Medicine <span>→</span>
+                </a>
+
+                <a href="#about" class="secondary-button">
+                    Learn More
+                </a>
+            </div>
+
+            <div class="hero-trust">
+                <span class="trust-icon">✓</span>
+                <p>Simple medicine search and pharmacy details</p>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="medical-illustration">
+                <div class="illustration-circle">
+                    <div class="medical-cross">+</div>
+                </div>
+
+                <div class="floating-card floating-card-top">
+                    <div class="floating-icon">💊</div>
+                    <div>
+                        <strong>Medicine Search</strong>
+                        <small>Find medicines easily</small>
+                    </div>
+                </div>
+
+                <div class="floating-card floating-card-bottom">
+                    <div class="floating-icon">🏥</div>
+                    <div>
+                        <strong>Pharmacy Details</strong>
+                        <small>Check available stock</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="search-section" id="search">
+
+    <div class="section-heading">
+        <span class="section-label">MEDICINE FINDER</span>
+        <h2>Search for Your Medicine</h2>
+        <p>Enter a medicine name to find matching medicines and their pharmacy availability.</p>
+    </div>
+
+    <div class="medicine-search-panel">
+        <div class="search-input-wrapper">
+            <span class="search-icon">⌕</span>
+
+            <input
+                type="text"
+                id="medicineInput"
+                placeholder="Enter medicine name..."
+                autocomplete="off"
+            >
+
+            <button
+                type="button"
+                class="search-submit"
+                onclick="searchMedicine()"
+            >
+                Search Medicines →
+            </button>
+        </div>
+
+        <p class="search-hint">
+            Search by medicine name, for example Paracetamol.
+        </p>
+    </div>
+
+    <div class="results-container">
+        <div class="results-heading">
+            <h3>Search Results</h3>
+            <span class="results-tag">MEDIFIND</span>
+        </div>
+
+        <div id="medicineResults" class="medicine-results">
+            <div class="empty-results">
+                <div class="empty-icon">💊</div>
+                <h3>Your results will appear here</h3>
+                <p>Search for a medicine to view matching medicines and pharmacy details.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="features-section">
+    <div class="section-heading">
+        <span class="section-label">OUR FEATURES</span>
+        <h2>Why Choose MediFind?</h2>
+        <p>Everything you need to find medicines and check pharmacy stock.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-box">
+            <div class="feature-icon green-icon">🔍</div>
+            <h3>Easy Medicine Search</h3>
+            <p>Search medicines quickly using their names.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon blue-icon">🏥</div>
+            <h3>Pharmacy Details</h3>
+            <p>Discover pharmacy names, locations and contact details.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon orange-icon">📦</div>
+            <h3>Stock Availability</h3>
+            <p>Check medicine stock quantities at listed pharmacies.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon purple-icon">💰</div>
+            <h3>Price Information</h3>
+            <p>View listed medicine prices at pharmacies.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="about-section" id="about">
+    <div class="about-content">
+        <div class="about-symbol">+</div>
+
+        <div>
+            <span class="section-label">ABOUT MEDIFIND</span>
+            <h2>Your Medicine, Made Easier to Find.</h2>
+            <p>
+                MediFind helps users search for medicines and
+                discover pharmacies with available inventory.
+                Our goal is to make medicine searching easier
+                and more convenient.
+            </p>
+        </div>
+    </div>
+</section>
+
+<footer class="home-footer">
+    <div class="footer-content">
+        <a href="#home" class="home-logo footer-logo">
+            <span class="logo-icon">✚</span>
+            Medi<span>Find</span>
+        </a>
+
+        <p>Your Health, Our Priority.</p>
+
+        <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#search">Find Medicine</a>
+            <a href="admin-login.html">Admin Login</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 MediFind. All Rights Reserved.
+    </div>
+</footer>
+
+<script src="app.js"></script>
+
+</body>
+</html>

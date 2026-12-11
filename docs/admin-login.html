@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediFind - Admin Login</title>
+
+    <!-- Admin Login Styling -->
+    <link rel="stylesheet" href="home.css">
+</head>
+
+<body class="admin-page">
+
+    <section class="admin-login-card">
+
+        <!-- Logo -->
+        <div class="admin-login-icon">
+            💊
+        </div>
+
+        <h1>MediFind</h1>
+        <h2>Admin Login</h2>
+
+        <p class="admin-description">
+            Sign in to manage medicines and pharmacy inventory.
+        </p>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+
+            <div class="admin-input-group">
+                <label for="email">Admin Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your admin email"
+                    required
+                >
+            </div>
+
+            <div class="admin-input-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="admin-submit">
+                Login
+            </button>
+
+        </form>
+
+        <!-- Login Message -->
+        <p id="loginMessage" class="login-message"></p>
+
+        <!-- Back to Homepage -->
+        <a href="index.html" class="back-home">
+            ← Back to Home
+        </a>
+
+    </section>
+
+    <!-- Login JavaScript -->
+    <script src="admin-login.js"></script>
+
+</body>
+</html>
